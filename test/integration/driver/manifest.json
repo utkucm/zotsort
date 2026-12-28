@@ -1,0 +1,13 @@
+{
+  "manifest_version": 2,
+  "name": "Zotsort test driver",
+  "version": "1.0",
+  "applications": {
+    "zotero": {
+      "id": "zotsort-test@utkucm.github.io",
+      "update_url": "https://example.invalid/updates.json",
+      "strict_min_version": "8.0",
+      "strict_max_version": "11.*"
+    }
+  }
+}

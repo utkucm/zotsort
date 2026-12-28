@@ -1,0 +1,25 @@
+name: Release
+# Pushing a tag such as v0.2.0 publishes that version. Installed copies then update themselves.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag matches addon/manifest.json
+        run: |
+          version=$(jq -r .version addon/manifest.json)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in addon/manifest.json"
+            exit 1
+          fi
+      - run: node --test test/*.test.js
+      - run: scripts/build.sh && scripts/updates.js
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" build/*.xpi build/updates.json --verify-tag --generate-notes
